@@ -331,26 +331,36 @@ function chair(c,x,y,out){if(out){c.strokeStyle='#c9a558';c.lineWidth=5;c.beginP
 function cat(c,k,y){const s=calm?0:Math.sin(k.ph)*4;c.save();c.translate(k.x,y);E(c,0,0,20,4,'#0003');for(const[a,b]of[[-11,1],[-7,-1],[9,-1],[13,1]])L(c,'#17131a',4,a,-12,a+s*b*(k.pet>0?0:1),-1);E(c,0,-15,17,7.5,'#17131a');E(c,17,-23,8,7,'#17131a');P(c,'#17131a',10,-26,12,-35,17,-28);P(c,'#17131a',17,-29,23,-35,24,-25);c.strokeStyle='#17131a';c.lineWidth=4;c.beginPath();c.moveTo(-15,-17);c.quadraticCurveTo(-28,-20,-24,-36);c.stroke();E(c,16,-24,1.5,2,'#ffd84a');E(c,21,-24,1.5,2,'#ffd84a');R(c,10,-18,9,3,1,'#d8202c');c.restore()}
 function heart(c,x,y){c.fillStyle='#ff5a7a';c.beginPath();c.moveTo(x,y+6);c.bezierCurveTo(x-13,y-3,x-6,y-12,x,y-5);c.bezierCurveTo(x+6,y-12,x+13,y-3,x,y+6);c.fill()}
 /* ---------- SALA: Fran se mueve, toma nota, sirve y cobra ---------- */
-const LD={diego:true,sk:'#f3c4a3',h:'#2b1b15',st:0,sh:'#7ea3c6',gl:true,hat:'',v:1},LC={chino:true,sk:'#e3a883',h:'#2b1b15',st:0,sh:'#2a8a78',gl:false,hat:'',v:2};let Sa=null,kq=1,dedo=null,frS=null;const keys={};
-function layoutSala(){const w=wide;layout();paintBg();if(Sa&&w!==wide){Object.assign(Sa.me,G.home,{path:null,go:null});Sa.walk.forEach(a=>{a.p={...G.door};a.path=a.t!=null?route(G.door,seatOf(a.t)):[]})}}
+const LD={diego:true,sk:'#f3c4a3',h:'#2b1b15',st:0,sh:'#7ea3c6',gl:true,hat:'',v:1},LC={chino:true,sk:'#e3a883',h:'#2b1b15',st:0,sh:'#2a8a78',gl:false,hat:'',v:2},LM={moll:true,sk:'#f1cdb4',h:'#17131a',st:0,sh:'#2b211d',gl:false,hat:'',v:1};let Sa=null,kq=1,dedo=null,frS=null;const keys={};
+function layoutSala(){const w=wide;layout();paintBg();if(Sa&&w!==wide){Object.assign(Sa.me,G.home,{path:null,go:null});Sa.walk.forEach(a=>{a.p={...G.door};a.path=a.t!=null?route(G.door,seatOf(a.t)):[]});if(Sa.mo?.p){Sa.mo.p={...G.door};Sa.mo.path=[];Sa.mo.re=0}}}
 function placeSay(){const e=$('say'),s=e.style;if(view=='sala'){e.className='sala';s.left='50%';s.top='10px';s.width=''}else{const d=cv.width/(cv.clientWidth||1);e.className='';s.left=ox/d+218*kq+'px';s.top=oy/d+96*kq+'px';s.width=Math.min(330*kq,360)+'px'}}
-function open_(){SV.run??={n:1,i:0,cash:0,st:0,mx:0};const r=SV.run;Sa={T:G.tables.map(()=>({s:'free'})),walk:[],tray:[],sp:r.i,next:.3,hasta:0,cat:null,catAt:rnd(8,16),me:{...G.home,ph:0,flip:false,path:null,go:null}};irSala()}
+function open_(){SV.run??={n:1,i:0,cash:0,st:0,mx:0};const r=SV.run;Sa={mo:SV.cartera&&!SV.moll?{s:'espera',w:3}:null,T:G.tables.map(()=>({s:'free'})),walk:[],tray:[],sp:r.i,next:.3,hasta:0,cat:null,catAt:rnd(8,16),me:{...G.home,ph:0,flip:false,path:null,go:null}};irSala()}
 function irSala(){callar();mode='sala';view='sala';cook=null;hecho=null;happy=0;dedo=null;fx=[];$('panel').hidden=true;$('ov').hidden=true;hud();placeSay();Sa.hasta=0;cv.focus({preventScroll:true})}
 const avisa=s=>{tell(s);Sa.hasta=T+2.6};
 const lista=a=>new Intl.ListFormat('es').format(a);
 function falta(){const b=Sa.tray.slice(),f=[];Sa.T.forEach((t,i)=>t.s=='wait'&&t.o.forEach(q=>{if(q.ok)return;const j=b.findIndex(d=>d.k==q.k&&d.n==q.n);j>=0?b.splice(j,1):f.push({...q,t:i})}));return f}
 const lleva=t=>t.s=='wait'&&t.o.some(q=>!q.ok&&Sa.tray.some(d=>d.k==q.k&&d.n==q.n));
 function meta(){let i=Sa.T.findIndex(lleva);if(i>=0)return{i,s:'Llévaselo a su mesa'};if(falta().length)return{bar:1,s:'Ve a la barra a prepararlo'};i=Sa.T.findIndex(t=>t.s=='ask');if(i>=0)return{i,s:'Te llaman: ve a tomar nota'};i=Sa.T.findIndex(t=>t.s=='pay');if(i>=0)return{i,s:'Ya han terminado: ve a cobrar'};return{s:Sa.T.some(t=>t.s=='eat')?'Están comiendo tan a gusto':'Ahora vienen los clientes'}}
-function sienta(){const f=Sa.T.map((t,i)=>t.s=='free'?i:-1).filter(i=>i>=0);if(!f.length)return;const r=SV.run,i=pick(f),j=Sa.sp++,duo=!Sa.duo&&(r.n==1&&j==0||!SV.chino),fi=!duo&&r.n>1&&j==1,g=duo?[LD,LC]:Array.from({length:fi||Math.random()<.6?2:1},mkLook);if(duo)Sa.duo=true;if(fi)g.forEach(a=>a.hat='fiesta');Sa.T[i]={s:'come',gs:g,j,fi};g.forEach((a,q)=>Sa.walk.push({g:a,p:{...G.door},wait:q*.45,ph:0,t:i,last:q==g.length-1,path:route(G.door,seatOf(i))}))}
+function sienta(){const f=Sa.T.map((t,i)=>t.s=='free'?i:-1).filter(i=>i>=0);if(!f.length)return;const r=SV.run,i=pick(f),j=Sa.sp++,duo=!Sa.duo&&(r.n==1&&j==0||!SV.cartera),fi=!duo&&r.n>1&&j==1,g=duo?[LD,LC]:Array.from({length:fi||Math.random()<.6?2:1},mkLook);if(duo)Sa.duo=true;if(fi)g.forEach(a=>a.hat='fiesta');Sa.T[i]={s:'come',gs:g,j,fi};g.forEach((a,q)=>Sa.walk.push({g:a,p:{...G.door},wait:q*.45,ph:0,t:i,last:q==g.length-1,path:route(G.door,seatOf(i))}))}
 function pide(t){if(t.gs[0].diego)return[{k:'vodka',n:'un vodka Red Bull'},{k:'agua',n:'una agüita'}];const r=SV.run,pool=REC.filter(q=>q.s<=r.n),nu=pool.filter(q=>q.s==r.n&&q.k!='vodka'&&q.k!='agua'),ji=t.j-(r.n==1||Sa.duo?1:0),n=t.fi||(r.n>1&&Math.random()<.45)?2:1,o=[];while(o.length<n){const q=ji<nu.length&&!o.length?nu[ji]:pick(pool);if(o.some(a=>a.k==q.k))continue;const v=q.var?.();o.push({k:q.k,v,n:v?v[0]:q.un})}return o}
-const QUIEN={diego:['Diego, el Corvina','<img src="diego.png" alt="Diego, con gafas de sol y chaqueta vaquera">'],chino:['El Chino, a.k.a. El Pasivo','<img src="chino.png" alt="El Chino, moreno, con camiseta negra, riñonera y el brazo tatuado">']};
+const QUIEN={fran:['Fran','<img src="amigo.png" alt="Fran, con barba y polo crema">'],moll:['Molletito relleno de crema','<img src="molletito.png" alt="Molletito, moreno con flequillo, bigote fino y chaqueta oscura">'],diego:['Diego, el Corvina','<img src="diego.png" alt="Diego, con gafas de sol y chaqueta vaquera">'],chino:['El Chino, a.k.a. El Pasivo','<img src="chino.png" alt="El Chino, moreno, con camiseta negra, riñonera y el brazo tatuado">']};
 function habla(q,f,b,luego=irSala){$('say').hidden=true;const[n,im]=QUIEN[q];panel(`<div class="quien">${im}<p><b class="nom">${n}</b>${f}</p></div><button class="go" id="b1">${b}</button>`);$('b1').onclick=luego}
 function mesa(i){const t=Sa.T[i],g=G.tables[i],r=SV.run;
  if(t.s=='ask'){t.o=pide(t);t.s='wait';SFX.pick();if(t.gs[0].diego){habla('diego','¡Buenas, Fran! Hoy no me lía ni Dios... Bueno, ponme un vodka Red Bull.','¿Y tú, Chino?',()=>habla('chino','¿Qué pasa, bazuquero? Yo una agüita, Fran, que ya sabes que no bebo.','¡Marchando!'));return decir()}avisa(`${t.fi?'¡Es mi cumple! Ponme':pick(['Fran, ponme','Para nosotros,','Queremos'])} ${lista(t.o.map(q=>q.n))}`)}
  else if(t.s=='wait'){let n=0;for(const q of t.o){const j=q.ok?-1:Sa.tray.findIndex(d=>d.k==q.k&&d.n==q.n);if(j>=0){q.ok=Sa.tray.splice(j,1)[0].e;n++}}
-  if(!n)return avisa('Primero hay que prepararlo en la barra');SFX.serve();happy=1.3;if(t.o.every(q=>q.ok)){t.s='eat';t.e=4;if(t.fi){confetti(g.x,g.y-60);SFX.party()}avisa('¡Qué buena pinta!')}else avisa('Falta el resto')}
- else if(t.s=='pay'){const s=t.o.reduce((a,q)=>a+R_(q.k).p,0),e=t.o.reduce((a,q)=>a+q.ok,0),p=e*.5*(t.fi?2:1);r.cash+=s+p;r.i++;if(t.gs[0].diego)SV.chino=1;r.st=(r.st||0)+e;r.mx=(r.mx||0)+t.o.length*3;SV.best=Math.max(SV.best,r.cash);store();SFX.cash();happy=1.3;hud();fx.push({x:g.x,y:g.y-70,s:'+'+eur(s+p),a:0});avisa(`${pick(['¡Qué bueno estaba!','¡Fran, eres un máquina!','¡Mañana volvemos!'])} Propina: ${eur(p)}`);
-  t.gs.forEach((a,q)=>Sa.walk.push({g:a,p:seatOf(i),wait:q*.4,ph:0,t:null,path:route(seatOf(i),G.door)}));Sa.T[i]={s:'free'};if(t.gs[0].diego)habla('diego',`No veas, el Paco me ha vuelto a liar hoy... Toma, ${eur(p)} de propina.`,'¡Hasta mañana, chavales!')}}
+  if(!n)return avisa('Primero hay que prepararlo en la barra');SFX.serve();happy=1.3;if(t.o.every(q=>q.ok)){t.s='eat';t.e=t.gs[0].diego?9:4;if(t.fi){confetti(g.x,g.y-60);SFX.party()}avisa('¡Qué buena pinta!')}else avisa('Falta el resto')}
+ else if(t.s=='queda')avisa('Diego: «Que sí, Fran, que luego te hago el bizum»');
+ else if(t.s=='pay'&&t.gs[0].diego){const s=t.o.reduce((a,q)=>a+R_(q.k).p,0);r.i++;r.st=(r.st||0)+t.o.reduce((a,q)=>a+q.ok,0);r.mx=(r.mx||0)+t.o.length*3;SV.cartera=1;SV.chino=1;store();t.s='queda';t.w=6;Sa.mo={s:'espera',w:5};
+  habla('diego','Hostia, se me ha olvidado la cartera. Luego te hago un bizum.','Contestarle',()=>habla('fran','Quillo, Diego, déjate de rollo, que la Eva me la va a liar.','Apuntárselo',()=>{irSala();fx.push({x:g.x,y:g.y-70,s:'Te debe '+eur(s),a:0})}))}
+ else if(t.s=='pay'){const s=t.o.reduce((a,q)=>a+R_(q.k).p,0),e=t.o.reduce((a,q)=>a+q.ok,0),p=e*.5*(t.fi?2:1);r.cash+=s+p;r.i++;r.st=(r.st||0)+e;r.mx=(r.mx||0)+t.o.length*3;SV.best=Math.max(SV.best,r.cash);store();SFX.cash();happy=1.3;hud();fx.push({x:g.x,y:g.y-70,s:'+'+eur(s+p),a:0});avisa(`${pick(['¡Qué bueno estaba!','¡Fran, eres un máquina!','¡Mañana volvemos!'])} Propina: ${eur(p)}`);
+  t.gs.forEach((a,q)=>Sa.walk.push({g:a,p:seatOf(i),wait:q*.4,ph:0,t:null,path:route(seatOf(i),G.door)}));Sa.T[i]={s:'free'}}}
+function seVan(i){const t=Sa.T[i];t.gs.forEach((a,q)=>Sa.walk.push({g:a,p:seatOf(i),wait:q*.4,ph:0,t:null,path:route(seatOf(i),G.door)}));Sa.T[i]={s:'free'};habla('diego','No veas, el Paco me ha vuelto a liar hoy... ¡Luego te hago el bizum, Fran!','¡Hasta mañana, chavales!')}
+/* Molletito: no se sienta, va directo a Fran, pregunta y se va */
+function tickMoll(dt){const o=Sa.mo,m=Sa.me;if(!o||o.s=='fin')return;if(o.s=='espera'){if((o.w-=dt)<=0){Object.assign(o,{s:'va',g:LM,p:{...G.door},path:[],ph:0,re:0});SFX.pick()}return}
+ if(o.s=='va'){const q=[60,-60].map(d=>({x:m.x+d,y:m.y+4})).filter(q=>!hit(q.x,q.y)).sort((a,b)=>Math.hypot(a.x-o.p.x,a.y-o.p.y)-Math.hypot(b.x-o.p.x,b.y-o.p.y))[0];if(Math.hypot(o.p.x-(q||m).x,o.p.y-(q||m).y)<(q?16:66)){o.s='sale';o.path=route(o.p,G.door);m.path=m.go=null;Sa.mk=null;SV.moll=1;store();return habla('moll','Oye, ¿no está mi novio por aquí? Que había quedado con él.','Por aquí no lo he visto')}
+  if((o.re-=dt)<=0){o.re=.4;o.path=route(o.p,q||{x:m.x,y:m.y})}}
+ else if(!o.path.length&&(o.path=route(o.p,G.door),!o.path.length||Math.hypot(o.p.x-G.door.x,o.p.y-G.door.y)<24)){o.s='fin';return}
+ step(o,o.s=='va'?175:140,dt);o.ph+=dt*11}
 function barra(){const f=falta();if(!f.length)return avisa(Sa.tray.length?'Llevas la bandeja lista, ¡a servir!':'Ahora no hay nada que preparar');
  $('say').hidden=true;panel(`<p>¿Qué preparamos?</p>${f.slice(0,4).map((q,i)=>`<button class="go" data-i="${i}">Preparar ${q.n}</button>`).join('')}<button class="go alt" id="bv">Volver a la sala</button>`);
  $('bv').onclick=irSala;$('panel').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{const q=f[b.dataset.i];start(q.k,q.v,(rec,n)=>{Sa.tray.push({k:q.k,n:q.n,e:n});const m=falta().length;res(rec,n,()=>{irSala();if(m)barra()},'A la bandeja')})})}
@@ -370,11 +380,11 @@ function tickSala(dt){const S=Sa,m=S.me,sp=265,r=SV.run;let kx=0,ky=0;for(const 
  m.ph=m.mv?m.ph+dt*13:0;
  for(const w of S.walk){if((w.wait-=dt)>0)continue;step(w,140,dt);w.ph+=dt*11;if(!w.path.length){w.done=true;if(w.t!=null&&w.last){S.T[w.t].s='ask';SFX.pick()}}}
  S.walk=S.walk.filter(w=>!w.done||(w.t!=null&&S.T[w.t].s=='come'));
- S.T.forEach(t=>{if(t.s=='eat'&&(t.e-=dt)<=0)t.s='pay'});
- const act=S.T.filter(t=>t.s!='free').length;if(S.sp<nCli(r.n)&&act<Math.min(3,r.n+1)&&(S.next-=dt)<=0){sienta();S.next=7}
+ S.T.forEach(t=>{if(t.s=='eat'&&(t.e-=dt)<=0)t.s='pay'});tickMoll(dt);if(!$('panel').hidden)return;
+ const act=S.T.filter(t=>t.s!='free'&&t.s!='queda').length,qd=S.T.findIndex(t=>t.s=='queda'),mo=S.mo&&S.mo.s!='fin';if(qd>=0&&r.i>=nCli(r.n)&&!act&&!mo&&(S.T[qd].w-=dt)<=0)return seVan(qd);if(S.sp<nCli(r.n)&&act<Math.min(3,r.n+1)&&(S.next-=dt)<=0){sienta();S.next=7}
  if(!S.cat&&(S.catAt-=dt)<=0){S.cat={x:-30,ph:0,pet:0};S.catAt=rnd(18,30)}if(S.cat){const k=S.cat;k.pet-=dt;if(!(k.pet>0)){k.x+=55*dt;k.ph+=dt*10}if(k.x>W+40)S.cat=null}
  if(T>S.hasta){const g=meta().s;if($('say').hidden||$('say').textContent!=g)tell(g)}
- if(r.i>=nCli(r.n)&&!act&&!S.walk.length&&T>S.hasta-1)fin()}
+ if(r.i>=nCli(r.n)&&!act&&qd<0&&!mo&&!S.walk.length&&T>S.hasta-1)fin()}
 /* pintar la sala */
 function franS(){if(!POSE.every(listo))return null;return frS??=POSE.map(im=>{let a=im,w=720,h=960;while(w>200){const c=document.createElement('canvas');c.width=w/=2;c.height=h/=2;const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(a,0,0,w,h);a=c}return a})}
 function fran(c,x,y,m){const im=franS(),sw=Math.sin(m.ph);E(c,x,y,24,8,'#0004');if(!im)return hero(c,x,y,.95,{walk:m.ph,flip:m.flip,tray:Sa.tray.length?Sa.tray.map(d=>d.k):null,happy:happy>0});
@@ -383,10 +393,10 @@ function fran(c,x,y,m){const im=franS(),sw=Math.sin(m.ph);E(c,x,y,24,8,'#0004');
  c.save();c.scale(m.flip?-1:1,1);c.rotate(sw*.025);const s=.122;c.beginPath();c.rect(-60,-140,120,140-23.5-b);c.clip();c.drawImage(im[happy>0&&!Sa.tray.length?1:0],-358*s,-24-b-900*s,720*s,960*s);c.restore();
  if(Sa.tray.length){const ty=-52-b,n=Sa.tray.length;E(c,0,ty+3,34,9,'#6d777d');E(c,0,ty,34,9,'#e4e9eb');E(c,0,ty,28,6.5,'#c3cbcf');Sa.tray.forEach((d,i)=>dish(c,d.k,(i-(n-1)/2)*Math.min(24,52/n),ty-9,.62))}
  c.restore()}
-function colega(c,g,x,y,ph,sent){const im=franS();if(!im)return walker(c,{...g},x,y,ph,T);const ch=g.chino,pic=im[ch?3:2];const s=.128,sw=Math.sin(ph),b=sent?0:Math.abs(sw)*2.5;c.save();c.translate(x,y);
+function colega(c,g,x,y,ph,sent){const im=franS();if(!im)return walker(c,{...g},x,y,ph,T);const ch=g.chino,mo=g.moll,pic=im[mo?4:ch?3:2];const s=.128,sw=Math.sin(ph),b=sent?0:Math.abs(sw)*2.5;c.save();c.translate(x,y);
  if(sent){c.beginPath();c.rect(-60,-140,120,138);c.clip();c.drawImage(pic,-360*s,-16-470*s,720*s,960*s)}
- else{E(c,0,0,22,7,'#0004');for(const d of[-1,1]){const u=Math.max(0,sw*d)*7;R(c,d*9-8,-36-b,16,32-u+b,4,ch?(d<0?'#d98f62':'#eaa577'):d<0?'#6d93b8':'#82a7ca');R(c,d*9-9,-9-u,18,9,4,ch?'#26262b':'#f3ded2');R(c,d*9-9,-3-u,18,3,1,ch?'#f0ece4':'#cbb0a2')}c.beginPath();c.rect(-60,-160,120,160-28-b);c.clip();c.drawImage(pic,-360*s,-28-b-(ch?925:900)*s,720*s,960*s)}c.restore()}
-function table(c,i){const g=G.tables[i],t=Sa.T[i],{x,y}=g,sit=['ask','wait','eat','pay'].includes(t.s),ps=[-25,25];ps.forEach(d=>chair(c,x+d,y-22,g.out));
+ else{E(c,0,0,22,7,'#0004');for(const d of[-1,1]){const u=Math.max(0,sw*d)*7;R(c,d*9-8,-36-b,16,32-u+b,4,mo?(d<0?'#1d1a20':'#2a2630'):ch?(d<0?'#d98f62':'#eaa577'):d<0?'#6d93b8':'#82a7ca');R(c,d*9-9,-9-u,18,9,4,ch?'#26262b':mo?'#efe9e0':'#f3ded2');R(c,d*9-9,-3-u,18,3,1,ch?'#f0ece4':'#cbb0a2')}c.beginPath();c.rect(-60,-160,120,160-28-b);c.clip();c.drawImage(pic,-360*s,-28-b-(ch?925:900)*s,720*s,960*s)}c.restore()}
+function table(c,i){const g=G.tables[i],t=Sa.T[i],{x,y}=g,sit=['ask','wait','eat','pay','queda'].includes(t.s),ps=[-25,25];ps.forEach(d=>chair(c,x+d,y-22,g.out));
  if(sit)t.gs.forEach((q,j)=>{if(q.diego||q.chino)return colega(c,q,x+(q.chino?26:-26),y,0,true);const a=t.gs.length==1?x:x+ps[j],b=t.s=='eat'&&!calm?Math.sin(T*7+j*2)*1.5:0;if(t.s=='ask'&&!j){const w=calm?0:Math.sin(T*7)*4;L(c,q.sk,7,a-15,y-28,a-21,y-52,a-20+w,y-70);E(c,a-20+w,y-73,5.5,5.5,q.sk)}R(c,a-14,y-38+b,28,34,9,q.sh);face(c,q,a,y-49+b,1,T)});
  E(c,x,y+40,58,9,'#00000030');P(c,'#741634',x-54,y+6,x+54,y+6,x+49,y+36,x+26,y+30,x,y+37,x-26,y+30,x-49,y+36);R(c,x-54,y-18,108,28,3,'#94244a');P(c,'#d99f58',x-34,y+10,x+34,y+10,x,y+27);P(c,'#f6c98a',x-46,y-17,x+46,y-17,x+42,y+10,x-42,y+10);
  if(!t.o)for(const d of[-22,0,22]){L(c,'#ffffffd0',2,x+d,y-4,x+d,y+3);E(c,x+d,y+3,5,1.8,'#ffffffb0');P(c,'#c22a62',x+d-5,y-7,x+d-7,y-22,x+d+1,y-28,x+d+6,y-20,x+d+5,y-7);P(c,'#98204d',x+d,y-7,x+d+1,y-28,x+d+6,y-20,x+d+5,y-7);R(c,x+d-6,y-12,12,8,4,'#ffffff70')}
@@ -400,7 +410,7 @@ function drawSala(){const c=C;c.setTransform(1,0,0,1,0,0);c.drawImage(bgS,0,0);c
  REC.forEach((q,i)=>{const x=(i+.5)*W/REC.length;c.globalAlpha=q.s<=SV.run.n?1:.25;E(c,x,172,30,8,'#e6e9e8');dish(c,q.k,x,q.k=='pizza'?160:152,wide?1.15:1.05);c.globalAlpha=1});
  const k=Sa.mk;if(k&&!Sa.me.go){c.strokeStyle='#fff3dc';c.lineWidth=4;c.beginPath();c.ellipse(k.x,k.y,18,8,0,0,TAU);c.stroke()}
  const es=G.tables.map((g,i)=>[g.y+20,()=>table(c,i)]);Sa.walk.forEach(w=>{if(w.wait<=0)es.push([w.p.y,()=>w.g.diego||w.g.chino?colega(c,w.g,w.p.x,w.p.y,w.path.length?w.ph:0):walker(c,w.g,w.p.x,w.p.y,w.path.length?w.ph:0,T)])});
- es.push([Sa.me.y,()=>fran(c,Sa.me.x,Sa.me.y,Sa.me)]);if(Sa.cat)es.push([catY(),()=>{cat(c,Sa.cat,catY());if(Sa.cat.pet>0)heart(c,Sa.cat.x+17,catY()-46)}]);
+ const mo=Sa.mo;if(mo?.p&&mo.s!='fin')es.push([mo.p.y,()=>{colega(c,LM,mo.p.x,mo.p.y,mo.path.length?mo.ph:0);txt(c,'Molletito',cl(mo.p.x,46,W-46),mo.p.y+17,15)}]);es.push([Sa.me.y,()=>fran(c,Sa.me.x,Sa.me.y,Sa.me)]);if(Sa.cat)es.push([catY(),()=>{cat(c,Sa.cat,catY());if(Sa.cat.pet>0)heart(c,Sa.cat.x+17,catY()-46)}]);
  es.sort((a,b)=>a[0]-b[0]).forEach(e=>e[1]());Sa.T.forEach((t,i)=>globo(c,i));
  const g=meta();if(g.bar||g.i!=null){const b=calm?0:Math.abs(Math.sin(T*4))*9,x=g.bar?W/2:G.tables[g.i].x+(Sa.T[g.i].s=='ask'?18:0),y=(g.bar?182:G.tables[g.i].y-(alto(Sa.T[g.i]))-26)-b;P(c,'#36091a',x-20,y-31,x+20,y-31,x,y+3);P(c,'#ffd35c',x-14,y-27,x+14,y-27,x,y-4)}
  for(const f of fx){c.globalAlpha=cl((2-f.a)*2,0,1);if(f.s){c.font='400 30px Rakkas,Georgia,serif';c.textAlign='center';c.lineWidth=6;c.lineJoin='round';c.strokeStyle='#36091a';const x=cl(f.x,70,W-70);c.strokeText(f.s,x,f.y-f.a*28);c.fillStyle='#ffe08a';c.fillText(f.s,x,f.y-f.a*28)}else{c.fillStyle=f.c;c.fillRect(f.x,f.y,8,6)}}c.globalAlpha=1;c.restore()}
@@ -408,7 +418,7 @@ addEventListener('keydown',e=>{if(view!='sala'||!Sa||!$('panel').hidden||e.targe
 addEventListener('keyup',e=>{delete keys[e.key.length==1?e.key.toLowerCase():e.key]});addEventListener('blur',()=>{for(const q in keys)delete keys[q]});
 
 /* ---------- Tu amigo, en dos poses (720 x 960) ---------- */
-const POSE=['amigo.png','amigo-feliz.png','diego.png','chino.png'].map(f=>{const i=new Image();i.src=f;return i}),listo=i=>i.complete&&i.naturalWidth;
+const POSE=['amigo.png','amigo-feliz.png','diego.png','chino.png','molletito.png'].map(f=>{const i=new Image();i.src=f;return i}),listo=i=>i.complete&&i.naturalWidth;
 function amigo(c){const f=happy>0?1:0,im=POSE[f];if(!listo(im))return hero(c,108,CY+72,2.05,{happy:f});
  const b=calm?0:Math.sin(T*2.2)*1.5,s=.36*(1+(f&&!calm?.05*Math.max(0,Math.sin(T*9)):0));c.drawImage(im,108-358*s,CY-650*s+b,720*s,960*s)}
 /* ---------- Escenario ---------- */
